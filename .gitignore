@@ -1,8 +1,24 @@
+# Environment files - NEVER commit these
 .env
-backend/.env
-backend/node_modules
-frontend/frontend/node_modules
-admin/node_modules
+.env.local
+.env.example
+.env.production
 
-dist
-build
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+
+# Logs
+logs/
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Uploads (local images)
+backend/uploads/*
+!backend/uploads/.gitkeep

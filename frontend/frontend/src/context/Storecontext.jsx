@@ -78,6 +78,8 @@ const StorecontextProvider = (props) => {
         loadData();
     }, []);
 
+    const DELIVERY_FEE = 40; // INR
+
     const contextValue = {
         food_list,
         cartItems,
@@ -85,6 +87,7 @@ const StorecontextProvider = (props) => {
         addToCart,
         removeFromCart,
         getTotalCartAmount,
+        DELIVERY_FEE,
         url,
         token,
         setToken

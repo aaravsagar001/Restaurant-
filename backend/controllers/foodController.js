@@ -1,5 +1,10 @@
 import foodModel from "../models/foodModel.js";
+import { cloudinary } from "../config/cloudinary.js";
 import fs from "fs";
+
+const isProduction = process.env.NODE_ENV === "production" &&
+    process.env.CLOUDINARY_CLOUD_NAME &&
+    process.env.CLOUDINARY_CLOUD_NAME !== "your_cloud_name";
 
 // Add food item
 const addFood = async (req, res) => {
@@ -7,14 +12,15 @@ const addFood = async (req, res) => {
         return res.json({ success: false, message: "Image is required" });
     }
 
-    const image_filename = req.file.filename;
+    // Cloudinary gives full URL in req.file.path, local gives just filename
+    const image = isProduction ? req.file.path : req.file.filename;
 
     const food = new foodModel({
         name: req.body.name,
         description: req.body.description,
         price: Number(req.body.price),
         category: req.body.category,
-        image: image_filename
+        image: image
     });
 
     try {
@@ -45,12 +51,19 @@ const removeFood = async (req, res) => {
             return res.json({ success: false, message: "Food item not found" });
         }
 
-        // Delete image file if it exists
-        const imagePath = `uploads/${food.image}`;
-        if (fs.existsSync(imagePath)) {
-            fs.unlink(imagePath, (err) => {
-                if (err) console.log("Error deleting image:", err.message);
-            });
+        if (isProduction && food.image && food.image.includes("cloudinary.com")) {
+            // Delete from Cloudinary
+            const parts = food.image.split("/");
+            const publicId = "food-delivery/" + parts[parts.length - 1].split(".")[0];
+            await cloudinary.v2.uploader.destroy(publicId);
+        } else {
+            // Delete local file
+            const imagePath = `uploads/${food.image}`;
+            if (fs.existsSync(imagePath)) {
+                fs.unlink(imagePath, (err) => {
+                    if (err) console.log("Error deleting image:", err.message);
+                });
+            }
         }
 
         await foodModel.findByIdAndDelete(req.body.id);
